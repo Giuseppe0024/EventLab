@@ -22,6 +22,9 @@ const eventDateInput = document.getElementById("eventDate");
 const eventLocationInput = document.getElementById("eventLocation");
 const eventMaxSeatsInput = document.getElementById("eventMaxSeats");
 
+const selectedEventBookingsTitle = document.getElementById("selectedEventBookingsTitle");
+const eventBookingsList = document.getElementById("eventBookingsList");
+
 
 // array degli eventi e prenotazioni caricati
 let events = [];
@@ -137,17 +140,22 @@ function renderEvents() {
           ${noSeats ? "Evento al completo" : `${escapeHtml(availableSeats)} / ${escapeHtml(event.maxSeats)}`}
         </div>
       </div>
+
+      <div class="event-actions">
+        <button
+          type="button"
+          class="btn event-bookings-btn"
+          data-event-id="${escapeHtml(event.id)}"
+        >
+          Prenotazioni
+        </button>
+      </div>
     `;
 
-    const bookBtn = card.querySelector(".event-book-btn");
-    if (bookBtn && !noSeats) {
-      bookBtn.addEventListener("click", () => {
-        if (bookingEventSelect) {
-          bookingEventSelect.value = String(event.id);
-        }
-        if (participantName) {
-          participantName.focus();
-        }
+    const viewBookingsBtn = card.querySelector(".event-bookings-btn");
+    if (viewBookingsBtn) {
+      viewBookingsBtn.addEventListener("click", () => {
+        loadEventBookings(event);
       });
     }
 
@@ -236,6 +244,8 @@ if (bookingForm) {
       }
 
       showFeedback("Prenotazione effettuata con successo!", "success");
+
+
       bookingForm.reset();
       await fetchEvents();
     } catch (error) {
@@ -274,6 +284,7 @@ if (createEventForm) {
       }
 
       showFeedback(`Evento "${payload.title}" creato con successo!`, "success");
+
       createEventForm.reset();
       await fetchEvents();
     } catch (error) {
@@ -282,6 +293,93 @@ if (createEventForm) {
     }
   });
 }
+
+// Caricamento liste prenotazioni evento
+async function loadEventBookings(event) {
+  if (!eventBookingsList || !selectedEventBookingsTitle) return;
+
+  selectedEventBookingsTitle.textContent = `Prenotazioni per: ${event.title}`;
+  eventBookingsList.innerHTML = "<li>Caricamento prenotazioni...</li>";
+
+  try {
+    const response = await fetch(`${BOOKINGS_API_URL}/bookings/event/${event.id}`);
+    if (!response.ok) {
+      throw new Error(`Errore HTTP ${response.status}`);
+    }
+
+    const eventBookings = await response.json();
+    renderEventBookings(event, Array.isArray(eventBookings) ? eventBookings : []);
+  } catch (error) {
+    console.error("Errore caricamento prenotazioni evento:", error);
+    eventBookingsList.innerHTML = "<li>Impossibile caricare le prenotazioni per questo evento.</li>";
+  }
+}
+
+
+function renderEventBookings(event, eventBookings) {
+  if (!eventBookingsList) return;
+  eventBookingsList.innerHTML = "";
+
+  if (eventBookings.length === 0) {
+    eventBookingsList.innerHTML = "<li>Nessuna prenotazione per questo evento.</li>";
+    return;
+  }
+
+  eventBookings.forEach((booking) => {
+    const li = document.createElement("li");
+    const name = escapeHtml(booking.participantName ?? booking.participant_name ?? "");
+    const email = escapeHtml(booking.participantEmail ?? booking.participant_email ?? "");
+    const status = booking.status ?? "ATTIVA";
+    const isCancelled = status === "Cancellato" || status === "CANCELLED";
+
+    li.innerHTML = `
+      <span>${name} (${email}) — Stato: ${escapeHtml(status)}</span>
+      ${
+        !isCancelled
+          ? `<button type="button" class="btn cancel-booking-btn" data-booking-id="${escapeHtml(booking.id)}">Annulla</button>`
+          : ""
+      }
+    `;
+
+    const cancelBtn = li.querySelector(".cancel-booking-btn");
+    if (cancelBtn) {
+      cancelBtn.addEventListener("click", async () => {
+        await cancelBooking(booking.id, event);
+      });
+    }
+
+    eventBookingsList.appendChild(li);
+  });
+}
+
+// Annullamento prenotazione
+async function cancelBooking(bookingId, event) {
+  hideFeedback();
+
+  try {
+    const response = await fetch(`${BOOKINGS_API_URL}/bookings/${bookingId}`, {
+      method: "DELETE",
+      headers: {
+        "Authorization": getOperatorBasicAuthHeader()
+      }
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      throw new Error(errorText || `Errore annullamento prenotazione (${response.status})`);
+    }
+
+    console.log("[Prenotazione annullata] ID:", bookingId);
+    showFeedback("Prenotazione annullata: il posto è di nuovo disponibile.", "success");
+
+    await fetchEvents();
+    await loadEventBookings(event);
+  } catch (error) {
+    console.error("Errore annullamento prenotazione:", error);
+    showFeedback(error.message || "Impossibile annullare la prenotazione.", "error");
+  }
+}
+
 
 document.addEventListener("DOMContentLoaded", () => {
   fetchEvents();
