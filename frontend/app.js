@@ -1,21 +1,46 @@
-const API_BASE_URL = "http://localhost:8081/api";
+const EVENTS_API_URL = "http://localhost:8081/api";
+const BOOKINGS_API_URL = "http://localhost:8082/api";
 
 const eventsList = document.getElementById("eventsList");
 const bookingEventSelect = document.getElementById("bookingEventSelect");
+const bookingForm = document.getElementById("bookingForm");
+const participantName = document.getElementById("userName");
+const participantEmail = document.getElementById("userEmail");
 const feedbackMessage = document.getElementById("feedbackMessage");
 
 let events = [];
+let bookings = [];
 
 function showFeedback(message, type = "info") {
   if (!feedbackMessage) return;
   feedbackMessage.textContent = message;
   feedbackMessage.className = `feedback ${type}`;
+  feedbackMessage.hidden = false;
+
+  setTimeout(() => {
+    feedbackMessage.hidden = true;
+  }, 5000);
 }
 
 function hideFeedback() {
   if (!feedbackMessage) return;
   feedbackMessage.className = "feedback hidden";
   feedbackMessage.textContent = "";
+}
+
+function getBookingEventId(booking) {
+  return Number(booking.eventId ?? booking.event_id);
+}
+
+function getAvailableSeats(event) {
+  const activeBookings = bookings.filter(
+    (curBooking) =>
+      getBookingEventId(curBooking) === Number(event.id) &&
+      curBooking.status !== "Cancellato" &&
+      curBooking.status !== "CANCELLED"
+  ).length;
+
+  return Math.max(0, Number(event.maxSeats) - activeBookings);
 }
 
 function formatDate(isoString) {
@@ -41,8 +66,8 @@ function escapeHtml(value) {
 
 function renderEvents() {
   if (!eventsList) return;
-
   eventsList.innerHTML = "";
+
   if (bookingEventSelect) {
     bookingEventSelect.innerHTML = '<option value="">Seleziona Evento</option>';
   }
@@ -54,7 +79,10 @@ function renderEvents() {
 
   events.forEach((event) => {
     const card = document.createElement("article");
-    card.className = "event-card";
+    const availableSeats = getAvailableSeats(event);
+    const noSeats = availableSeats === 0;
+
+    card.className = `event-item ${noSeats ? "sold-out" : ""}`;
 
     card.innerHTML = `
       <div class="event-body">
@@ -75,33 +103,61 @@ function renderEvents() {
         <div class="event-seats">
           <strong>Capienza massima:</strong> ${escapeHtml(event.maxSeats)}
         </div>
+
+        <div class="event-seats">
+          <strong>${noSeats ? "Stato:" : "Posti disponibili:"}</strong>
+          ${noSeats ? "Evento al completo" : `${escapeHtml(availableSeats)} / ${escapeHtml(event.maxSeats)}`}
+        </div>
       </div>
 
-      <button type="button" class="btn event-book-btn" data-event-id="${escapeHtml(event.id)}">
-        Prenota
+      <button
+        type="button"
+        class="btn event-book-btn"
+        data-event-id="${escapeHtml(event.id)}"
+        ${noSeats ? "disabled" : ""}
+      >
+        ${noSeats ? "Evento al completo" : "Prenota"}
       </button>
     `;
 
     const bookBtn = card.querySelector(".event-book-btn");
-    bookBtn.addEventListener("click", () => {
-      if (bookingEventSelect) {
-        bookingEventSelect.value = String(event.id);
-      }
-      const nameInput = document.getElementById("participantName");
-      if (nameInput) {
-        nameInput.focus();
-      }
-    });
+    if (bookBtn && !noSeats) {
+      bookBtn.addEventListener("click", () => {
+        if (bookingEventSelect) {
+          bookingEventSelect.value = String(event.id);
+        }
+        if (participantName) {
+          participantName.focus();
+        }
+      });
+    }
 
     eventsList.appendChild(card);
 
     if (bookingEventSelect) {
       const option = document.createElement("option");
       option.value = String(event.id);
-      option.textContent = `${event.title} (${event.location})`;
+      option.disabled = noSeats;
+      option.textContent = noSeats
+        ? `${event.title} (${event.location}) - Evento al completo`
+        : `${event.title} (${event.location}) - ${availableSeats} posti`;
       bookingEventSelect.appendChild(option);
     }
   });
+}
+
+async function fetchBookings() {
+  try {
+    const response = await fetch(`${BOOKINGS_API_URL}/bookings`);
+    if (!response.ok) {
+      throw new Error(`Errore HTTP ${response.status}`);
+    }
+    const data = await response.json();
+    bookings = Array.isArray(data) ? data : [];
+  } catch (error) {
+    console.warn("Impossibile recuperare le prenotazioni:", error);
+    bookings = [];
+  }
 }
 
 async function fetchEvents() {
@@ -111,12 +167,16 @@ async function fetchEvents() {
   }
 
   try {
-    const response = await fetch(`${API_BASE_URL}/events`);
-    if (!response.ok) {
-      throw new Error(`Errore HTTP ${response.status}`);
+    const [eventsResponse] = await Promise.all([
+      fetch(`${EVENTS_API_URL}/events`),
+      fetchBookings()
+    ]);
+
+    if (!eventsResponse.ok) {
+      throw new Error(`Errore HTTP ${eventsResponse.status}`);
     }
 
-    const data = await response.json();
+    const data = await eventsResponse.json();
     events = Array.isArray(data) ? data : [];
     renderEvents();
   } catch (error) {
@@ -129,6 +189,41 @@ async function fetchEvents() {
       "error"
     );
   }
+}
+
+if (bookingForm) {
+  bookingForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    hideFeedback();
+
+    const payload = {
+      eventId: Number(bookingEventSelect?.value),
+      participantName: participantName?.value.trim(),
+      participantEmail: participantEmail?.value.trim()
+    };
+
+    try {
+      const response = await fetch(`${BOOKINGS_API_URL}/bookings`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(payload)
+      });
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(errorText || `Errore HTTP ${response.status}`);
+      }
+
+      showFeedback("Prenotazione effettuata con successo!", "success");
+      bookingForm.reset();
+      await fetchEvents();
+    } catch (error) {
+      console.error("Errore invio prenotazione:", error);
+      showFeedback(error.message || "Errore durante l'invio della prenotazione.", "error");
+    }
+  });
 }
 
 document.addEventListener("DOMContentLoaded", () => {

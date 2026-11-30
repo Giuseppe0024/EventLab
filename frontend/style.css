@@ -46,7 +46,14 @@ header {
 /* ELENCO EVENTI */
 
 .eventsBox {
-    /* Aggiungere dopo */
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.eventsCard {
+    background-color: aliceblue;
+    border: 1px solid black;
 }
 
 /* OPERATIONBOX */

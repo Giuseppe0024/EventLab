@@ -26,14 +26,14 @@
     <!-- MAIN -->
     <main>
         <section class="sectionMain">
-        <!-- PRENOTAZIONE UTENTE -->
+            <!-- PRENOTAZIONE UTENTE -->
             <div class="container">
 
                 <div class="flex">
 
                     <!-- ELENCO EVENTI -->
                     <div class="eventsBox">
-                        <div id="eventsList" class="events-grid"></div>
+                        <div id="eventsList" class="eventsCard"></div>
                     </div>
 
                     <!-- BOX PRENOTAZIONE E GESTIONE DA OPERATORE -->
@@ -43,18 +43,18 @@
                         <div class="cardUser">
 
                             <h2>Nuova Prenotazione</h2>
-                            
+
                             <form id="bookingForm" class="form">
                                 <div class="form-group">
                                     <label for="userName">Nome</label>
                                     <input type="text" id="userName" name="userName" required>
                                 </div>
-                            
+
                                 <div class="form-group">
                                     <label for="userEmail">E-mail</label>
                                     <input type="email" id="userEmail" name="userEmail" required>
                                 </div>
-                            
+
                                 <div class="form-group">
                                     <label for="bookingEventSelect">Evento</label>
                                     <select id="bookingEventSelect" name="eventId" required>
@@ -76,30 +76,30 @@
                                     <label for="eventTitle">Titolo</label>
                                     <input type="text" id="eventTitle" name="title" maxlength="100" required>
                                 </div>
-                            
+
                                 <div class="form-group">
                                     <label for="eventDescription">Descrizione</label>
                                     <input type="text" id="eventDescription" name="description">
                                 </div>
-                            
+
                                 <div class="form-group">
                                     <label for="eventDate">Data</label>
                                     <input type="datetime-local" id="eventDate" name="eventDate" required>
                                 </div>
-                            
+
                                 <div class="form-group">
                                     <label for="eventLocation">Luogo</label>
                                     <input type="text" id="eventLocation" name="location" required>
                                 </div>
-                            
+
                                 <div class="form-group">
                                     <label for="eventMaxSeats">Capienza</label>
                                     <input type="number" id="eventMaxSeats" name="maxSeats" min="1" required>
                                 </div>
-                            
+
                                 <button type="submit" class="btn">Crea Evento</button>
                             </form>
-                            
+
 
                         </div>
 
