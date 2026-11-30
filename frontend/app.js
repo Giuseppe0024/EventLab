@@ -1,6 +1,13 @@
+// API eventi e prenotazioni
 const EVENTS_API_URL = "http://localhost:8081/api";
 const BOOKINGS_API_URL = "http://localhost:8082/api";
 
+// PER TEST TEMPORANEO
+// NON PUSHARE USERNAME E PASSWORD NELLA REPO
+const OPERATOR_USERNAME = "operator"; //aggiungi username operatore
+const OPERATOR_PASSWORD = "password12345";// aggiunge password operatore
+
+// DOM
 const eventsList = document.getElementById("eventsList");
 const bookingEventSelect = document.getElementById("bookingEventSelect");
 const bookingForm = document.getElementById("bookingForm");
@@ -8,8 +15,21 @@ const participantName = document.getElementById("userName");
 const participantEmail = document.getElementById("userEmail");
 const feedbackMessage = document.getElementById("feedbackMessage");
 
+const createEventForm = document.getElementById("createEventForm");
+const eventTitleInput = document.getElementById("eventTitle");
+const eventDescriptionInput = document.getElementById("eventDescription");
+const eventDateInput = document.getElementById("eventDate");
+const eventLocationInput = document.getElementById("eventLocation");
+const eventMaxSeatsInput = document.getElementById("eventMaxSeats");
+
+
+// array degli eventi e prenotazioni caricati
 let events = [];
 let bookings = [];
+
+function getOperatorBasicAuthHeader() {
+  return "Basic " + btoa(`${OPERATOR_USERNAME}:${OPERATOR_PASSWORD}`);
+}
 
 function showFeedback(message, type = "info") {
   if (!feedbackMessage) return;
@@ -54,6 +74,14 @@ function formatDate(isoString) {
     hour: "2-digit",
     minute: "2-digit"
   });
+}
+
+function normalizeEventDate(rawValue) {
+  if (!rawValue) return null;
+  if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(rawValue)) {
+    return `${rawValue}:00`;
+  }
+  return rawValue;
 }
 
 function escapeHtml(value) {
@@ -109,15 +137,6 @@ function renderEvents() {
           ${noSeats ? "Evento al completo" : `${escapeHtml(availableSeats)} / ${escapeHtml(event.maxSeats)}`}
         </div>
       </div>
-
-      <button
-        type="button"
-        class="btn event-book-btn"
-        data-event-id="${escapeHtml(event.id)}"
-        ${noSeats ? "disabled" : ""}
-      >
-        ${noSeats ? "Evento al completo" : "Prenota"}
-      </button>
     `;
 
     const bookBtn = card.querySelector(".event-book-btn");
@@ -222,6 +241,44 @@ if (bookingForm) {
     } catch (error) {
       console.error("Errore invio prenotazione:", error);
       showFeedback(error.message || "Errore durante l'invio della prenotazione.", "error");
+    }
+  });
+}
+
+if (createEventForm) {
+  createEventForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    hideFeedback();
+
+    const payload = {
+      title: eventTitleInput?.value.trim(),
+      description: eventDescriptionInput?.value.trim() || null,
+      eventDate: normalizeEventDate(eventDateInput?.value),
+      location: eventLocationInput?.value.trim(),
+      maxSeats: Number(eventMaxSeatsInput?.value)
+    };
+
+    try {
+      const response = await fetch(`${EVENTS_API_URL}/events`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": getOperatorBasicAuthHeader()
+        },
+        body: JSON.stringify(payload)
+      });
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(errorText || `Errore creazione evento (${response.status})`);
+      }
+
+      showFeedback(`Evento "${payload.title}" creato con successo!`, "success");
+      createEventForm.reset();
+      await fetchEvents();
+    } catch (error) {
+      console.error("Errore creazione evento:", error);
+      showFeedback(error.message || "Impossibile creare l'evento.", "error");
     }
   });
 }
