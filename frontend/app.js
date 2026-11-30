@@ -109,14 +109,14 @@ function renderEvents() {
   }
 
   events.forEach((event) => {
-    const card = document.createElement("article");
+    const card = document.createElement("div");
     const availableSeats = getAvailableSeats(event);
     const noSeats = availableSeats === 0;
 
     card.className = `event-item ${noSeats ? "sold-out" : ""}`;
 
     card.innerHTML = `
-      <div class="event-body">
+      <div class="eventCard">
         <div class="event-label">Titolo Evento:</div>
         <div class="event-value">${escapeHtml(event.title)}</div>
 
@@ -139,17 +139,19 @@ function renderEvents() {
           <strong>${noSeats ? "Stato:" : "Posti disponibili:"}</strong>
           ${noSeats ? "Evento al completo" : `${escapeHtml(availableSeats)} / ${escapeHtml(event.maxSeats)}`}
         </div>
+
+        <div class="buttonBookingsList">
+          <button
+            type="button"
+            class="btn event-bookings-btn"
+            data-event-id="${escapeHtml(event.id)}"
+          >
+            Prenotazioni
+          </button>
+        </div>
+
       </div>
 
-      <div class="event-actions">
-        <button
-          type="button"
-          class="btn event-bookings-btn"
-          data-event-id="${escapeHtml(event.id)}"
-        >
-          Prenotazioni
-        </button>
-      </div>
     `;
 
     const viewBookingsBtn = card.querySelector(".event-bookings-btn");

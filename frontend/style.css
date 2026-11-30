@@ -20,6 +20,11 @@ body {
 .flex {
     display: flex;
     justify-content: space-between;
+    gap: 30px;
+}
+
+.p-20 {
+    padding: 20px;
 }
 
 
@@ -45,18 +50,27 @@ header {
 
 /* ELENCO EVENTI */
 
-.eventsBox {
+
+.eventsList {
     display: flex;
-    justify-content: space-between;
+    flex-wrap: wrap;
     gap: 10px;
 }
 
-.eventsCard {
+.eventCard {
+    flex: 1 1 calc(50.333% - 10px);
     background-color: aliceblue;
     border: 1px solid black;
+    box-sizing: border-box;
+    padding: 12px;
+    border-radius: 6px;
 }
 
-/* OPERATIONBOX */
+/* CARD USER AND OPERATOR */
+
+.formTitle {
+    margin-bottom: 15px;
+}
 
 .operationBox {
     display: flex;
