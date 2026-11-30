@@ -25,6 +25,11 @@ const eventMaxSeatsInput = document.getElementById("eventMaxSeats");
 const selectedEventBookingsTitle = document.getElementById("selectedEventBookingsTitle");
 const eventBookingsList = document.getElementById("eventBookingsList");
 
+const eventBookingsSection = document.getElementById("eventBookingsSection");
+const closeBookingsBtn = document.getElementById("closeBookingsBtn");
+
+const duplicateBookingWarning = document.getElementById("duplicateBookingWarning");
+
 
 // array degli eventi e prenotazioni caricati
 let events = [];
@@ -37,7 +42,7 @@ function getOperatorBasicAuthHeader() {
 function showFeedback(message, type = "info") {
   if (!feedbackMessage) return;
   feedbackMessage.textContent = message;
-  feedbackMessage.className = `feedback ${type}`;
+  feedbackMessage.className = `feedbackMessage ${type}`;
   feedbackMessage.hidden = false;
 
   setTimeout(() => {
@@ -66,6 +71,8 @@ function getAvailableSeats(event) {
   return Math.max(0, Number(event.maxSeats) - activeBookings);
 }
 
+
+
 function formatDate(isoString) {
   if (!isoString) return "Data da definire";
   const date = new Date(isoString);
@@ -79,7 +86,24 @@ function formatDate(isoString) {
   });
 }
 
-function normalizeEventDate(rawValue) {
+function hasActiveBookingForEvent(eventId, email) {
+  const currentEmail = (email ?? "").trim().toLowerCase();
+  if (!eventId || !currentEmail) return false;
+
+  return bookings.some((booking) => {
+    const sameEvent = getBookingEventId(booking) === Number(eventId);
+    const sameEmail =
+      String(booking.participantEmail ?? booking.participant_email ?? "")
+        .trim()
+        .toLowerCase() === currentEmail;
+    const isCancelled =
+      booking.status === "Cancellato" || booking.status === "CANCELLED";
+
+    return sameEvent && sameEmail && !isCancelled;
+  });
+}
+
+function eventDate(rawValue) {
   if (!rawValue) return null;
   if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(rawValue)) {
     return `${rawValue}:00`;
@@ -117,44 +141,53 @@ function renderEvents() {
 
     card.innerHTML = `
       <div class="eventCard">
-        <div class="event-label">Titolo Evento:</div>
-        <div class="event-value">${escapeHtml(event.title)}</div>
-
-        ${event.description ? `
-          <div class="event-label">Descrizione:</div>
-          <div class="event-description">${escapeHtml(event.description)}</div>
-        ` : ""}
-
-        <div class="event-label">Data:</div>
-        <div class="event-value">${escapeHtml(formatDate(event.eventDate))}</div>
-
-        <div class="event-label">Luogo:</div>
-        <div class="event-value">${escapeHtml(event.location)}</div>
-
-        <div class="event-seats">
-          <strong>Capienza massima:</strong> ${escapeHtml(event.maxSeats)}
+        <div>
+          <h3>Titolo Evento:</h3>
+          <div>${escapeHtml(event.title)}</div>
         </div>
 
-        <div class="event-seats">
-          <strong>${noSeats ? "Stato:" : "Posti disponibili:"}</strong>
-          ${noSeats ? "Evento al completo" : `${escapeHtml(availableSeats)} / ${escapeHtml(event.maxSeats)}`}
-        </div>
-
-        <div class="buttonBookingsList">
-          <button
-            type="button"
-            class="btn event-bookings-btn"
-            data-event-id="${escapeHtml(event.id)}"
-          >
-            Prenotazioni
-          </button>
-        </div>
-
+            ${event.description ? `
+      <div>
+        <h3>Descrizione</h3>
+        <div>${escapeHtml(event.description)}</div>
       </div>
+    ` : ""}
+            
+    <div>
+      <h3>Data</h3>
+      <div>${escapeHtml(formatDate(event.eventDate))}</div>
+    </div>
+            
+    <div>
+      <h3>Luogo</h3>
+      <div>${escapeHtml(event.location)}</div>
+    </div>
+            
+    <div>
+      <h3>Capienza massima</h3>
+      <div>${escapeHtml(event.maxSeats)}</div>
+    </div>
+            
+    <div>
+      <h3>${noSeats ? "Stato" : "Posti disponibili"}</h3>
+      <div>
+        ${noSeats ? "Evento al completo" : `${escapeHtml(availableSeats)} / ${escapeHtml(event.maxSeats)}`}
+      </div>
+    </div>
+            
+    <div>
+      <button
+        type="button"
+        class="btnBookingList"
+        data-event-id="${escapeHtml(event.id)}"
+      >
+        Prenotazioni
+      </button>
+    </div>
 
     `;
 
-    const viewBookingsBtn = card.querySelector(".event-bookings-btn");
+    const viewBookingsBtn = card.querySelector(".btnBookingList");
     if (viewBookingsBtn) {
       viewBookingsBtn.addEventListener("click", () => {
         loadEventBookings(event);
@@ -225,10 +258,22 @@ if (bookingForm) {
     event.preventDefault();
     hideFeedback();
 
+    const selectedEventId = Number(bookingEventSelect?.value);
+    const nameValue = participantName?.value.trim();
+    const emailValue = participantEmail?.value.trim();
+
+    if (hasActiveBookingForEvent(selectedEventId, emailValue)) {
+      showFeedback(
+        "ATTENZIONE! Risulta già una prenotazione attiva con questa e-mail per l'evento selezionato.",
+        "error"
+      );
+      return;
+    }
+
     const payload = {
-      eventId: Number(bookingEventSelect?.value),
-      participantName: participantName?.value.trim(),
-      participantEmail: participantEmail?.value.trim()
+      eventId: selectedEventId,
+      participantName: nameValue,
+      participantEmail: emailValue
     };
 
     try {
@@ -247,7 +292,6 @@ if (bookingForm) {
 
       showFeedback("Prenotazione effettuata con successo!", "success");
 
-
       bookingForm.reset();
       await fetchEvents();
     } catch (error) {
@@ -265,7 +309,7 @@ if (createEventForm) {
     const payload = {
       title: eventTitleInput?.value.trim(),
       description: eventDescriptionInput?.value.trim() || null,
-      eventDate: normalizeEventDate(eventDateInput?.value),
+      eventDate: eventDate(eventDateInput?.value),
       location: eventLocationInput?.value.trim(),
       maxSeats: Number(eventMaxSeatsInput?.value)
     };
@@ -300,8 +344,15 @@ if (createEventForm) {
 async function loadEventBookings(event) {
   if (!eventBookingsList || !selectedEventBookingsTitle) return;
 
-  selectedEventBookingsTitle.textContent = `Prenotazioni per: ${event.title}`;
-  eventBookingsList.innerHTML = "<li>Caricamento prenotazioni...</li>";
+  openBookingsModal();
+
+  if (selectedEventBookingsTitle) {
+        selectedEventBookingsTitle.textContent = `Prenotazioni per: ${event.title}`;
+    }
+
+    if (eventBookingsList) {
+        eventBookingsList.innerHTML = "<li>Caricamento prenotazioni...</li>";
+    }
 
   try {
     const response = await fetch(`${BOOKINGS_API_URL}/bookings/event/${event.id}`);
@@ -338,12 +389,13 @@ function renderEventBookings(event, eventBookings) {
       <span>${name} (${email}) — Stato: ${escapeHtml(status)}</span>
       ${
         !isCancelled
-          ? `<button type="button" class="btn cancel-booking-btn" data-booking-id="${escapeHtml(booking.id)}">Annulla</button>`
+          ? `<button type="button" class="cancelBookingBtn" data-booking-id="${escapeHtml(booking.id)}">Annulla</button>`
           : ""
       }
     `;
 
-    const cancelBtn = li.querySelector(".cancel-booking-btn");
+    const cancelBtn = li.querySelector(".cancelBookingBtn");
+
     if (cancelBtn) {
       cancelBtn.addEventListener("click", async () => {
         await cancelBooking(booking.id, event);
@@ -385,4 +437,36 @@ async function cancelBooking(bookingId, event) {
 
 document.addEventListener("DOMContentLoaded", () => {
   fetchEvents();
+});
+
+
+
+function openBookingsModal() {
+    if (!eventBookingsSection) return;
+    eventBookingsSection.hidden = false;
+    document.body.style.overflow = "hidden";
+}
+
+function closeBookingsModal() {
+    if (!eventBookingsSection) return;
+    eventBookingsSection.hidden = true;
+    document.body.style.overflow = "";
+}
+
+if (closeBookingsBtn) {
+    closeBookingsBtn.addEventListener("click", closeBookingsModal);
+}
+
+if (eventBookingsSection) {
+    eventBookingsSection.addEventListener("click", (e) => {
+        if (e.target === eventBookingsSection) {
+            closeBookingsModal();
+        }
+    });
+}
+
+document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && eventBookingsSection && !eventBookingsSection.hidden) {
+        closeBookingsModal();
+    }
 });

@@ -1,3 +1,12 @@
+:root {
+    --bg-page: #f0f6fc;
+    --bg-surface: #ffffff;
+    --bg-accent: #dbeafe;
+    --text-main: #0f172a;
+    --accent-primary: #0284c7;   /* azzurro: prenotazioni e consultazione */
+    --accent-operator: #1e3a8a;  /* blu profondo: creazione evento (operatore) */
+}
+
 * {
     margin: 0;
     padding: 0;
@@ -6,7 +15,8 @@
 
 body {
     font-family: "Roboto", sans-serif;
-    background-color: antiquewhite;
+    background-color: var(--bg-page);
+    color: var(--text-main);
 }
 
 /* Utility */
@@ -27,19 +37,20 @@ body {
     padding: 20px;
 }
 
-
 /* HEADER */
 
 header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background-color: rgb(231, 201, 162);
+    background-color: var(--bg-accent);
     padding: 15px 20px;
+    border-bottom: 1px solid color-mix(in srgb, var(--text-main) 18%, transparent);
 }
 
 .title {
     font-size: 40px;
+    color: var(--text-main);
 }
 
 /* MAIN */
@@ -50,7 +61,6 @@ header {
 
 /* ELENCO EVENTI */
 
-
 .eventsList {
     display: flex;
     flex-wrap: wrap;
@@ -58,30 +68,273 @@ header {
 }
 
 .eventCard {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
     flex: 1 1 calc(50.333% - 10px);
-    background-color: aliceblue;
-    border: 1px solid black;
+    background-color: var(--bg-surface);
+    border: 1px solid color-mix(in srgb, var(--text-main) 20%, transparent);
     box-sizing: border-box;
     padding: 12px;
     border-radius: 6px;
+}
+
+.eventCard h3 {
+    color: var(--accent-primary);
+}
+
+.btnBookingList {
+    background-color: var(--accent-primary);
+    color: var(--bg-surface);
+    border: none;
+    border-radius: 6px;
+    padding: 8px 14px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: opacity 0.2s ease, transform 0.1s ease;
+}
+
+.btnBookingList:hover {
+    opacity: 0.9;
+}
+
+.btnBookingList:active {
+    transform: scale(0.98);
+}
+
+.btnBookingList:focus-visible {
+    outline: 2px solid var(--text-main);
+    outline-offset: 2px;
 }
 
 /* CARD USER AND OPERATOR */
 
 .formTitle {
     margin-bottom: 15px;
+    color: var(--accent-secondary);
 }
 
-.operationBox {
+.formsBox {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.cardForm {
+    border: 1px solid color-mix(in srgb, var(--text-main) 20%, transparent);
+    border-radius: 10px;
+    background-color: var(--bg-accent);
+}
+
+.form {
     display: flex;
     flex-direction: column;
     gap: 10px;
 }
 
-.cardUser {
-    background-color: aqua;
+.formGroup {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
 }
 
-.cardOperator {
-    background-color: rgb(106, 106, 211);
+.formGroup label {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-main);
 }
+
+.formGroup input,
+.formGroup select {
+    width: 100%;
+    padding: 9px 12px;
+    font-family: inherit;
+    font-size: 14px;
+    color: var(--text-main);
+    background-color: var(--bg-surface);
+    border: 1px solid color-mix(in srgb, var(--text-main) 22%, transparent);
+    border-radius: 6px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.formGroup input:focus,
+.formGroup select:focus {
+    outline: none;
+    border-color: var(--accent-primary);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-primary) 20%, transparent);
+}
+
+.btnForm,
+.btnBookingList {
+    background-color: var(--accent-primary);
+    color: var(--bg-surface);
+    border: none;
+    border-radius: 6px;
+    padding: 10px 16px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    align-self: flex-start;
+    transition: opacity 0.2s ease, transform 0.1s ease;
+}
+
+.btnBookingList {
+    padding: 8px 14px;
+}
+
+/* Pulsante creazione evento (operatore) */
+.cardOperator .btnForm,
+.btnOperator {
+    background-color: var(--accent-operator);
+}
+
+.btnForm:hover,
+.btnBookingList:hover {
+    opacity: 0.9;
+}
+
+.btnForm:active,
+.btnBookingList:active {
+    transform: scale(0.98);
+}
+
+.btnForm:focus-visible,
+.btnBookingList:focus-visible {
+    outline: 2px solid var(--text-main);
+    outline-offset: 2px;
+}
+
+
+/* ELENCO PRENOTAZIONI EVENTI */
+
+.bookings-panel {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background-color: color-mix(in srgb, var(--text-main) 55%, transparent);
+    backdrop-filter: blur(2px);
+}
+
+.bookings-panel[hidden] {
+    display: none;
+}
+
+.bookings-modal {
+    width: 100%;
+    max-width: 640px;
+    max-height: 85vh;
+    overflow-y: auto;
+    background-color: var(--bg-surface);
+    color: var(--text-main);
+    border: 1px solid color-mix(in srgb, var(--text-main) 20%, transparent);
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 0 12px 30px color-mix(in srgb, var(--text-main) 25%, transparent);
+}
+
+.bookings-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid color-mix(in srgb, var(--text-main) 15%, transparent);
+}
+
+.bookings-modal-header h3 {
+    color: var(--accent-primary);
+    margin: 0;
+}
+
+.btnCloseBookings {
+    background: transparent;
+    color: var(--text-main);
+    border: 1px solid color-mix(in srgb, var(--text-main) 25%, transparent);
+    border-radius: 6px;
+    width: 34px;
+    height: 34px;
+    font-size: 16px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.2s ease;
+}
+
+.btnCloseBookings:hover {
+    background-color: var(--bg-accent);
+}
+
+.cancelBookingBtn {
+    background-color: transparent;
+    color: var(--accent-operator);
+    border: 1px solid var(--accent-operator);
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.1s ease;
+}
+
+.cancelBookingBtn:hover {
+    background-color: var(--accent-operator);
+    color: var(--bg-surface);
+}
+
+.cancelBookingBtn:active {
+    transform: scale(0.98);
+}
+
+.cancelBookingBtn:focus-visible {
+    outline: 2px solid var(--text-main);
+    outline-offset: 2px;
+}
+
+#eventBookingsList {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 14px;
+}
+
+#eventBookingsList li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 12px;
+    background-color: var(--bg-page);
+    border: 1px solid color-mix(in srgb, var(--text-main) 15%, transparent);
+    border-radius: 6px;
+}
+
+/* ERRORI */
+
+.feedbackMessage {
+    font-size: 20px;
+    margin-bottom: 20px;
+}
+
+/* FOOTER */
+
+.footerSite {
+    background-color: var(--bg-accent);
+    color: var(--text-main);
+    text-align: center;
+    padding: 16px 20px;
+    margin-top: 50px;
+    font-size: 14px;
+}
+
