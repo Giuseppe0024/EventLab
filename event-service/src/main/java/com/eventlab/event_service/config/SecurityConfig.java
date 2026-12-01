@@ -16,19 +16,20 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
 
-@Configuration 
+@Configuration
 @EnableWebSecurity
 public class SecurityConfig {
 
     @Value("${app.security.operator.username:operator}")
     private String operatorUsername;
 
-    @Value("${app.security.operator.password:changeme123}")
+    @Value("${app.security.operator.password:}")
     private String operatorPassword;
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
+            .cors(Customizer.withDefaults())
             .csrf(csrf -> csrf.disable())
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
@@ -44,6 +45,12 @@ public class SecurityConfig {
 
     @Bean
     public UserDetailsService userDetailsService(PasswordEncoder passwordEncoder) {
+        if (operatorPassword == null || operatorPassword.isBlank()) {
+            throw new IllegalStateException(
+                "Password operatore non impostata: verifica app.security.operator.password e il file .env / application.properties"
+            );
+        }
+
         UserDetails operator = User.builder()
             .username(operatorUsername)
             .password(passwordEncoder.encode(operatorPassword))
@@ -57,5 +64,4 @@ public class SecurityConfig {
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
-
 }
