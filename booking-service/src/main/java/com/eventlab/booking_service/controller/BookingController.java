@@ -12,6 +12,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/bookings")
+@CrossOrigin(origins = {"http://127.0.0.1:5500", "http://localhost:5500"})
 public class BookingController {
 
     private final BookingService bookingService;
@@ -39,6 +40,12 @@ public class BookingController {
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteBooking(@PathVariable Long id) {
         bookingService.deleteBooking(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @DeleteMapping("/event/{eventId}")
+    public ResponseEntity<Void> deleteBookingsByEventId(@PathVariable Long eventId) {
+        bookingService.deleteBookingsByEventId(eventId);
         return ResponseEntity.noContent().build();
     }
 }

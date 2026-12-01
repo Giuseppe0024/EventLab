@@ -11,4 +11,6 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
     long countByEventId(Long eventId);
 
     boolean existsByEventIdAndParticipantEmail(Long eventId, String participantEmail);
+
+    void deleteByEventId(Long eventId);
 }

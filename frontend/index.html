@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231e3a8a'/%3E%3Cpath d='M18 22h28v6H25v7h17v6H25v7h21v6H18z' fill='%23ffffff'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100..900;1,100..900&display=swap"
+        rel="stylesheet">
+
+    <title>EventLab</title>
+</head>
+
+<body>
+    <!-- HEADER -->
+    <header>
+        <h1 class="title">EventLab</h1>
+    </header>
+
+    <!-- MAIN -->
+    <main>
+        <section class="sectionMain">
+
+            
+            <!-- PRENOTAZIONE UTENTE -->
+            <div class="container">
+                
+                <div id="feedbackMessage" role="status" aria-live="polite" hidden></div>
+
+                <div class="flex">
+
+                    <!-- ELENCO EVENTI -->
+                    <div class="eventsBox">
+                        <div id="eventsList" class="eventsList"></div>
+                    </div>
+
+                    <!-- BOX PRENOTAZIONE E GESTIONE DA OPERATORE -->
+                    <div class="formsBox">
+
+                        <!-- PRENOTAZIONE UTENTE -->
+                        <div class="cardUser cardForm p-20">
+
+                            <h2 class="formTitle">Nuova Prenotazione</h2>
+
+                            <form id="bookingForm" class="form">
+                                <div class="formGroup">
+                                    <label for="userName">Nome</label>
+                                    <input type="text" id="userName" name="userName" required>
+                                </div>
+
+                                <div class="formGroup">
+                                    <label for="userEmail">E-mail</label>
+                                    <input type="email" id="userEmail" name="userEmail" required>
+                                </div>
+
+                                <div class="formGroup">
+                                    <label for="bookingEventSelect">Evento</label>
+                                    <select id="bookingEventSelect" name="eventId" required>
+                                        <option value="">Seleziona Evento</option>
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <button type="submit" class="btnForm">Invia Prenotazione</button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- OPERAZIONI OPERATORE -->
+                        <div class="cardOperator cardForm p-20">
+
+                            <h2 class="formTitle">Gestione Evento - Operatore</h2>
+
+                            <form id="createEventForm" class="form">
+                                <div class="formGroup">
+                                    <label for="eventTitle">Titolo</label>
+                                    <input type="text" id="eventTitle" name="title" maxlength="100" required>
+                                </div>
+
+                                <div class="formGroup">
+                                    <label for="eventDescription">Descrizione</label>
+                                    <input type="text" id="eventDescription" name="description">
+                                </div>
+
+                                <div class="formGroup">
+                                    <label for="eventDate">Data</label>
+                                    <input type="datetime-local" id="eventDate" name="eventDate" required>
+                                </div>
+
+                                <div class="formGroup">
+                                    <label for="eventLocation">Luogo</label>
+                                    <input type="text" id="eventLocation" name="location" required>
+                                </div>
+
+                                <div class="formGroup">
+                                    <label for="eventMaxSeats">Capienza</label>
+                                    <input type="number" id="eventMaxSeats" name="maxSeats" min="1" required>
+                                </div>
+
+                                <div>
+                                    <button type="submit" class="btnForm">Crea Evento</button>
+                                </div>
+                            </form>
+
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- GESTIONE EVENTI OPERATORE -->
+        </section>
+
+        <section id="eventBookingsSection" class="bookings-panel" hidden>
+            <div class="bookings-modal">
+                <div class="bookings-modal-header">
+                    <h3>Prenotazioni evento</h3>
+                    <button type="button" id="closeBookingsBtn" class="btnCloseBookings" aria-label="Chiudi finestra prenotazioni">
+                        ✕
+                    </button>
+                </div>
+
+                <p id="selectedEventBookingsTitle">Seleziona un evento per visualizzare le prenotazioni.</p>
+                <ul id="eventBookingsList"></ul>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="footerSite">
+        <p>EventLab @Created by Gabriele Ardizzone & Giuseppe Berardi</p>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+
+</html>

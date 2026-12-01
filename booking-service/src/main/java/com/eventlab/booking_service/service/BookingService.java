@@ -70,6 +70,11 @@ public class BookingService {
         bookingRepository.deleteById(id);
     }
 
+    @Transactional
+    public void deleteBookingsByEventId(Long eventId) {
+        bookingRepository.deleteByEventId(eventId);
+    }
+
     private BookingResponseDTO toResponseDTO(Booking booking) {
         return new BookingResponseDTO(
                 booking.getId(),
