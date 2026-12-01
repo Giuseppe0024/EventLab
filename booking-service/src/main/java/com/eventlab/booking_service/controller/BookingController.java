@@ -9,6 +9,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/bookings")
@@ -35,6 +36,12 @@ public class BookingController {
     @GetMapping("/event/{eventId}")
     public ResponseEntity<List<BookingResponseDTO>> getBookingsByEventId(@PathVariable Long eventId) {
         return ResponseEntity.ok(bookingService.getBookingsByEventId(eventId));
+    }
+
+    @GetMapping("/event/{eventId}/count")
+    public ResponseEntity<Map<String, Long>> countBookingsByEventId(@PathVariable Long eventId) {
+        long count = bookingService.countBookingsByEventId(eventId);
+        return ResponseEntity.ok(Map.of("eventId", eventId, "count", count));
     }
 
     @DeleteMapping("/{id}")
