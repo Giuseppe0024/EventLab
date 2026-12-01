@@ -183,6 +183,17 @@ function renderEvents() {
       >
         Prenotazioni
       </button>
+
+      <button
+        type="button"
+        class="btnDeleteEvent"
+        data-event-id="${escapeHtml(event.id)}"
+      >
+        Elimina
+      </button>
+    </div>
+
+
     </div>
 
     `;
@@ -191,6 +202,13 @@ function renderEvents() {
     if (viewBookingsBtn) {
       viewBookingsBtn.addEventListener("click", () => {
         loadEventBookings(event);
+      });
+    }
+
+    const deleteBtn = card.querySelector(".btnDeleteEvent");
+    if (deleteBtn) {
+      deleteBtn.addEventListener("click", () => {
+        deleteEvent(eventItem.id, deleteBtn, eventItem);
       });
     }
 
@@ -405,6 +423,56 @@ function renderEventBookings(event, eventBookings) {
     eventBookingsList.appendChild(li);
   });
 }
+
+// Cancellazione evento
+async function deleteEvent(eventId, btnEl, eventObj) {
+  const confirmed = window.confirm(
+    `Vuoi davvero eliminare l'evento "${eventObj?.title ?? eventId}"?`
+  );
+  if (!confirmed) return;
+
+  if (btnEl) btnEl.disabled = true;
+
+  try {
+    const response = await fetch(`${EVENTS_API_URL}/events/${eventId}`, {
+      method: "DELETE",
+      headers: {
+        "Authorization": getOperatorBasicAuthHeader()
+      }
+    });
+
+    if (!response.ok) {
+      let errorMsg = `Errore durante l'eliminazione (${response.status})`;
+      const errorText = await response.text();
+      if (errorText) {
+        try {
+          const errData = JSON.parse(errorText);
+          errorMsg = errData?.message || errorText;
+        } catch (_) {
+          errorMsg = errorText;
+        }
+      }
+      throw new Error(errorMsg);
+    }
+
+    if (
+      eventBookingsSection &&
+      !eventBookingsSection.hidden &&
+      selectedEventBookingsTitle?.textContent === `Prenotazioni per: ${eventObj?.title}`
+    ) {
+      closeBookingsModal();
+    }
+
+    await fetchEvents();
+    showFeedback("Evento eliminato con successo.", "success");
+  } catch (err) {
+    console.error("Errore eliminazione evento:", err);
+    showFeedback(err.message || "Impossibile eliminare l'evento.", "error");
+  } finally {
+    if (btnEl) btnEl.disabled = false;
+  }
+}
+
 
 // Annullamento prenotazione
 async function cancelBooking(bookingId, event) {

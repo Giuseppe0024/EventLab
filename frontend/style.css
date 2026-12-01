@@ -4,7 +4,8 @@
     --bg-accent: #dbeafe;
     --text-main: #0f172a;
     --accent-primary: #0284c7;   /* azzurro: prenotazioni e consultazione */
-    --accent-operator: #1e3a8a;  /* blu profondo: creazione evento (operatore) */
+    --accent-operator: #1e3a8a;
+    --accent-delete: #dd402c;  /* blu profondo: creazione evento (operatore) */
 }
 
 * {
@@ -105,6 +106,32 @@ header {
 }
 
 .btnBookingList:focus-visible {
+    outline: 2px solid var(--text-main);
+    outline-offset: 2px;
+}
+
+.btnDeleteEvent {
+    background-color: var(--accent-delete);
+    color: var(--bg-surface);
+    border: none;
+    border-radius: 6px;
+    padding: 8px 14px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: opacity 0.2s ease, transform 0.1s ease;
+}
+
+.btnDeleteEvent:hover {
+    opacity: 0.9;
+}
+
+.btnDeleteEvent:active {
+    transform: scale(0.98);
+}
+
+.btnDeleteEvent:focus-visible {
     outline: 2px solid var(--text-main);
     outline-offset: 2px;
 }
