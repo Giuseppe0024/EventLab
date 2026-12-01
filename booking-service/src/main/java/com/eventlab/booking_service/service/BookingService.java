@@ -62,6 +62,11 @@ public class BookingService {
                 .toList();
     }
 
+    public long countBookingsByEventId(Long eventId) {
+        eventClientService.getEventById(eventId);
+        return bookingRepository.countByEventId(eventId);
+    }
+
     @Transactional
     public void deleteBooking(Long id) {
         if (!bookingRepository.existsById(id)) {
