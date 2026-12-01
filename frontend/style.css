@@ -351,8 +351,33 @@ header {
 
 .feedbackMessage {
     font-size: 20px;
-    margin-bottom: 20px;
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 1000;
+    max-width: 380px;
+    padding: 12px 16px;
+    border-radius: 8px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    font-size: 0.95rem;
+    line-height: 1.4;
 }
+
+.feedbackMessage.info {
+  background-color: var(--accent-primary);
+  color: var(--bg-surface);
+}
+
+.feedbackMessage.success {
+  background-color: var(--accent-primary);
+  color: var(--bg-surface);
+}
+
+.feedbackMessage.error {
+  background-color: var(--accent-delete);
+  color: var(--bg-surface);
+}
+
 
 /* FOOTER */
 

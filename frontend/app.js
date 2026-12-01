@@ -354,11 +354,19 @@ if (createEventForm) {
       });
 
       if (!response.ok) {
+        let errorMsg = `Errore creazione evento (${response.status})`
         const errorText = await response.text();
-        throw new Error(
-          errorText || `Errore creazione evento (${response.status})`,
-        );
+        if (errorText) {
+          try {
+            const errData = JSON.parse(errorText);
+            errorMsg = errData?.message || errorText;
+          } catch (_) {
+            errorMsg = errorText;
+          }
+        }
+        throw new Error(errorMsg);
       }
+      
 
       showFeedback(`Evento "${payload.title}" creato con successo!`, "success");
 
