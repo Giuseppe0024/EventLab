@@ -4,9 +4,13 @@ import com.eventlab.event_service.dto.EventDTO;
 import com.eventlab.event_service.entity.Event;
 import com.eventlab.event_service.exception.EventNotFoundException;
 import com.eventlab.event_service.repository.EventRepository;
+
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
@@ -16,9 +20,13 @@ import java.util.List;
 public class EventService {
 
     private final EventRepository eventRepository;
+    private final RestClient bookingRestClient;
 
-    public EventService(EventRepository eventRepository) {
+    public EventService(EventRepository eventRepository, RestClient.Builder restClientBuilder, @Value("${booking.service.url:http://localhost:8082}") String bookingServiceUrl) {
         this.eventRepository = eventRepository;
+        this.bookingRestClient = restClientBuilder
+                .baseUrl(bookingServiceUrl)
+                .build();
     }
 
     public List<EventDTO> getAllEvents() {
@@ -54,6 +62,26 @@ public class EventService {
 
         Event updated = eventRepository.save(existing);
         return toDTO(updated);
+    }
+
+    @Transactional
+    public void deleteEvent(Long id) {
+        Event event = findEventOrThrow(id);
+
+        try {
+            bookingRestClient.delete()
+                    .uri("/api/bookings/event/{eventId}", id)
+                    .retrieve()
+                    .toBodilessEntity();
+        } catch (RestClientException ex) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_GATEWAY,
+                    "Impossibile eliminare le prenotazioni associate all'evento su booking-service",
+                    ex
+            );
+        }
+
+        eventRepository.delete(event);
     }
 
     private Event findEventOrThrow(Long id) {

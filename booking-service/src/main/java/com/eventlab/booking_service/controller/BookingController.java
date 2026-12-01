@@ -42,4 +42,10 @@ public class BookingController {
         bookingService.deleteBooking(id);
         return ResponseEntity.noContent().build();
     }
+
+    @DeleteMapping("/event/{eventId}")
+    public ResponseEntity<Void> deleteBookingsByEventId(@PathVariable Long eventId) {
+        bookingService.deleteBookingsByEventId(eventId);
+        return ResponseEntity.noContent().build();
+    }
 }
