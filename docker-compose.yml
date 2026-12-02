@@ -1,0 +1,76 @@
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: eventlab-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-}
+      MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./database/eventlab_events.sql:/docker-entrypoint-initdb.d/01-eventlab_events.sql:ro
+      - ./database/eventlab_bookings.sql:/docker-entrypoint-initdb.d/02-eventlab_bookings.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  event-service:
+    build:
+      context: ./event-service
+      dockerfile: Dockerfile
+    container_name: eventlab-event-service
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      SERVER_PORT: 8081
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_NAME: eventlab_events
+      DB_USERNAME: root
+      DB_PASSWORD: ""
+      BOOKING_SERVICE_URL: http://booking-service:8082
+      APP_SECURITY_OPERATOR_USERNAME: ${APP_SECURITY_OPERATOR_USERNAME:-operator}
+      APP_SECURITY_OPERATOR_PASSWORD: ${APP_SECURITY_OPERATOR_PASSWORD:-password12345}
+    ports:
+      - "8081:8081"
+
+  booking-service:
+    build:
+      context: ./booking-service
+      dockerfile: Dockerfile
+    container_name: eventlab-booking-service
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      SERVER_PORT: 8082
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_NAME: eventlab_bookings
+      DB_USERNAME: root
+      DB_PASSWORD: ""
+      EVENT_SERVICE_URL: http://event-service:8081
+    ports:
+      - "8082:8082"
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: eventlab-frontend
+    restart: unless-stopped
+    depends_on:
+      - event-service
+      - booking-service
+    ports:
+      - "8080:80"
+
+volumes:
+  mysql_data:

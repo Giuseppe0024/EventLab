@@ -1,3 +1,8 @@
+CREATE DATABASE IF NOT EXISTS `eventlab_events`
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_unicode_ci;
+USE `eventlab_events`;
+
 -- phpMyAdmin SQL Dump
 -- version 5.2.1
 -- https://www.phpmyadmin.net/
@@ -31,9 +36,9 @@ CREATE TABLE `events` (
   `id` bigint(20) NOT NULL,
   `title` varchar(255) NOT NULL,
   `description` text DEFAULT NULL,
-  `eventDate` datetime NOT NULL,
+  `event_date` datetime NOT NULL,
   `location` varchar(255) NOT NULL,
-  `maxSeats` int(11) NOT NULL
+  `max_seats` int(11) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --

@@ -1,3 +1,8 @@
+CREATE DATABASE IF NOT EXISTS `eventlab_bookings`
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_unicode_ci;
+USE `eventlab_bookings`;
+
 -- phpMyAdmin SQL Dump
 -- version 5.2.1
 -- https://www.phpmyadmin.net/
@@ -29,10 +34,10 @@ SET time_zone = "+00:00";
 
 CREATE TABLE `bookings` (
   `id` bigint(20) NOT NULL,
-  `eventId` bigint(20) NOT NULL,
-  `participantName` varchar(255) NOT NULL,
-  `participantEmail` varchar(255) NOT NULL,
-  `createdAt` timestamp NOT NULL DEFAULT current_timestamp()
+  `event_id` bigint(20) NOT NULL,
+  `participant_name` varchar(255) NOT NULL,
+  `participant_email` varchar(255) NOT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
