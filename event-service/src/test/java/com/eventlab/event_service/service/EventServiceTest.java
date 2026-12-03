@@ -11,6 +11,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.server.ResponseStatusException;
@@ -25,6 +26,7 @@ import static org.mockito.Mockito.*;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.method;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
+import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
 @ExtendWith(MockitoExtension.class)
 class EventServiceTest {
@@ -167,32 +169,99 @@ class EventServiceTest {
     }
 
     @Test
-    void updateEvent_shouldUpdateExistingEvent_whenValid() {
+    void updateEvent_shouldUpdateExistingEvent_whenValidAndMaxSeatsNotBelowActiveBookings() {
         Event existing = new Event();
         existing.setId(4L);
         existing.setTitle("Vecchio titolo");
         existing.setDescription("Vecchia desc");
         existing.setEventDate(LocalDateTime.now().plusDays(2));
         existing.setLocation("Palermo");
-        existing.setMaxSeats(10);
+        existing.setMaxSeats(20);
 
         EventDTO updateDto = new EventDTO();
         updateDto.setTitle("Nuovo titolo");
         updateDto.setDescription("Nuova desc");
         updateDto.setEventDate(LocalDateTime.now().plusDays(8));
         updateDto.setLocation("Palermo");
-        updateDto.setMaxSeats(40);
+        updateDto.setMaxSeats(15);
 
         when(eventRepository.findById(4L)).thenReturn(Optional.of(existing));
         when(eventRepository.save(any(Event.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        mockServer.expect(requestTo("http://localhost:8082/api/bookings/event/4/count"))
+                .andExpect(method(HttpMethod.GET))
+                .andRespond(withSuccess("{\"eventId\":4,\"count\":10}", MediaType.APPLICATION_JSON));
 
         EventDTO updated = eventService.updateEvent(4L, updateDto);
 
         assertEquals(4L, updated.getId());
         assertEquals("Nuovo titolo", updated.getTitle());
         assertEquals("Nuova desc", updated.getDescription());
-        assertEquals(40, updated.getMaxSeats());
+        assertEquals(15, updated.getMaxSeats());
+        mockServer.verify();
         verify(eventRepository, times(1)).save(existing);
+    }
+
+    @Test
+    void updateEvent_shouldThrowBadRequest_whenMaxSeatsIsBelowActiveBookings() {
+        Event existing = new Event();
+        existing.setId(4L);
+        existing.setTitle("Evento con prenotazioni");
+        existing.setEventDate(LocalDateTime.now().plusDays(5));
+        existing.setLocation("Palermo");
+        existing.setMaxSeats(20);
+
+        EventDTO updateDto = new EventDTO();
+        updateDto.setTitle("Evento con prenotazioni");
+        updateDto.setEventDate(LocalDateTime.now().plusDays(5));
+        updateDto.setLocation("Palermo");
+        updateDto.setMaxSeats(5);
+
+        when(eventRepository.findById(4L)).thenReturn(Optional.of(existing));
+
+        mockServer.expect(requestTo("http://localhost:8082/api/bookings/event/4/count"))
+                .andExpect(method(HttpMethod.GET))
+                .andRespond(withSuccess("{\"eventId\":4,\"count\":8}", MediaType.APPLICATION_JSON));
+
+        ResponseStatusException ex = assertThrows(
+                ResponseStatusException.class,
+                () -> eventService.updateEvent(4L, updateDto)
+        );
+
+        assertEquals(HttpStatus.BAD_REQUEST, ex.getStatusCode());
+        verify(eventRepository, never()).save(any());
+        mockServer.verify();
+    }
+
+    @Test
+    void updateEvent_shouldThrowBadGateway_whenBookingServiceCountFails() {
+        Event existing = new Event();
+        existing.setId(4L);
+        existing.setTitle("Evento");
+        existing.setEventDate(LocalDateTime.now().plusDays(5));
+        existing.setLocation("Palermo");
+        existing.setMaxSeats(20);
+
+        EventDTO updateDto = new EventDTO();
+        updateDto.setTitle("Evento");
+        updateDto.setEventDate(LocalDateTime.now().plusDays(5));
+        updateDto.setLocation("Palermo");
+        updateDto.setMaxSeats(10);
+
+        when(eventRepository.findById(4L)).thenReturn(Optional.of(existing));
+
+        mockServer.expect(requestTo("http://localhost:8082/api/bookings/event/4/count"))
+                .andExpect(method(HttpMethod.GET))
+                .andRespond(withStatus(HttpStatus.INTERNAL_SERVER_ERROR));
+
+        ResponseStatusException ex = assertThrows(
+                ResponseStatusException.class,
+                () -> eventService.updateEvent(4L, updateDto)
+        );
+
+        assertEquals(HttpStatus.BAD_GATEWAY, ex.getStatusCode());
+        verify(eventRepository, never()).save(any());
+        mockServer.verify();
     }
 
     @Test

@@ -22,6 +22,8 @@ public class EventService {
     private final EventRepository eventRepository;
     private final RestClient bookingRestClient;
 
+    private record BookingCountResponse(Long eventId, Long count) {}
+
     public EventService(EventRepository eventRepository, RestClient.Builder restClientBuilder, @Value("${booking.service.url:http://localhost:8082}") String bookingServiceUrl) {
         this.eventRepository = eventRepository;
         this.bookingRestClient = restClientBuilder
@@ -53,6 +55,15 @@ public class EventService {
     public EventDTO updateEvent(Long id, EventDTO dto) {
         Event existing = findEventOrThrow(id);
         validateEventDTO(dto);
+
+        long activeBookingsCount = getActiveBookingsCount(id);
+        if (dto.getMaxSeats() < activeBookingsCount) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "La capienza massima (" + dto.getMaxSeats() +
+                            ") non può essere inferiore alle prenotazioni già presenti (" + activeBookingsCount + ")"
+            );
+        }
 
         existing.setTitle(dto.getTitle().trim());
         existing.setDescription(normalizeDescription(dto.getDescription()));
@@ -137,5 +148,21 @@ public class EventService {
         event.setLocation(dto.getLocation().trim());
         event.setMaxSeats(dto.getMaxSeats());
         return event;
+    }
+
+    private long getActiveBookingsCount(Long eventId) {
+        try {
+            BookingCountResponse response = bookingRestClient.get()
+                    .uri("/api/bookings/event/{eventId}/count", eventId)
+                    .retrieve()
+                    .body(BookingCountResponse.class);
+            return (response != null && response.count() != null) ? response.count() : 0L;
+        } catch (RestClientException ex) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_GATEWAY,
+                    "Impossibile verificare le prenotazioni attive su booking-service",
+                    ex
+            );
+        }
     }
 }

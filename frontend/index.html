@@ -130,6 +130,51 @@
             </div>
         </section>
 
+        <section id="editEventSection" class="bookings-panel" hidden>
+            <div class="bookings-modal">
+                <div class="bookings-modal-header">
+                    <h3>Modifica evento</h3>
+                    <button type="button" id="closeEditEventBtn" class="btnCloseBookings" aria-label="Chiudi finestra modifica evento">
+                        ✕
+                    </button>
+                </div>
+
+                <form id="editEventForm" class="form">
+                    <input type="hidden" id="editEventId" name="id">
+
+                    <div class="formGroup">
+                        <label for="editEventTitle">Titolo</label>
+                        <input type="text" id="editEventTitle" name="title" maxlength="100" required>
+                    </div>
+
+                    <div class="formGroup">
+                        <label for="editEventDescription">Descrizione</label>
+                        <input type="text" id="editEventDescription" name="description">
+                    </div>
+
+                    <div class="formGroup">
+                        <label for="editEventDate">Data</label>
+                        <input type="datetime-local" id="editEventDate" name="eventDate" required>
+                    </div>
+
+                    <div class="formGroup">
+                        <label for="editEventLocation">Luogo</label>
+                        <input type="text" id="editEventLocation" name="location" required>
+                    </div>
+
+                    <div class="formGroup">
+                        <label for="editEventMaxSeats">Capienza massima</label>
+                        <input type="number" id="editEventMaxSeats" name="maxSeats" min="1" required>
+                        <small id="editActiveBookingsHint"></small>
+                    </div>
+
+                    <div>
+                        <button type="submit" class="btnForm">Salva modifiche</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
     </main>
 
     <!-- FOOTER -->

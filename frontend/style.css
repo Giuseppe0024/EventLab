@@ -4,8 +4,8 @@
     --bg-accent: #dbeafe;
     --text-main: #0f172a;
     --accent-primary: #0284c7;   /* azzurro: prenotazioni e consultazione */
-    --accent-operator: #1e3a8a;
-    --accent-delete: #dd402c;  /* blu profondo: creazione evento (operatore) */
+    --accent-operator: #1e3a8a;  /* blu profondo: azioni operatore */
+    --accent-delete: #dd402c;    /* rosso: eliminazione / errori */
 }
 
 * {
@@ -70,6 +70,7 @@ header {
 
 .eventCard {
     display: flex;
+    position: relative;
     flex-direction: column;
     gap: 10px;
     flex: 1 1 calc(50.333% - 10px);
@@ -77,11 +78,19 @@ header {
     border: 1px solid color-mix(in srgb, var(--text-main) 20%, transparent);
     box-sizing: border-box;
     padding: 12px;
+    padding-right: 92px;
     border-radius: 6px;
 }
 
 .eventCard h3 {
     color: var(--accent-primary);
+}
+
+.eventCardActions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 4px;
 }
 
 .btnBookingList {
@@ -106,6 +115,40 @@ header {
 }
 
 .btnBookingList:focus-visible {
+    outline: 2px solid var(--text-main);
+    outline-offset: 2px;
+}
+
+.btnEditEvent {
+    background-color: var(--accent-operator);
+    color: var(--bg-surface);
+    border: none;
+    border-radius: 6px;
+    padding: 8px 14px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: opacity 0.2s ease, transform 0.1s ease;
+}
+
+.btnEditEventTopRight {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    padding: 6px 12px;
+    font-size: 13px;
+}
+
+.btnEditEvent:hover {
+    opacity: 0.9;
+}
+
+.btnEditEvent:active {
+    transform: scale(0.98);
+}
+
+.btnEditEvent:focus-visible {
     outline: 2px solid var(--text-main);
     outline-offset: 2px;
 }
@@ -140,7 +183,7 @@ header {
 
 .formTitle {
     margin-bottom: 15px;
-    color: var(--accent-secondary);
+    color: var(--accent-operator);
 }
 
 .formsBox {
@@ -193,8 +236,13 @@ header {
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-primary) 20%, transparent);
 }
 
-.btnForm,
-.btnBookingList {
+#editActiveBookingsHint {
+    font-size: 12px;
+    color: var(--text-main);
+    opacity: 0.8;
+}
+
+.btnForm {
     background-color: var(--accent-primary);
     color: var(--bg-surface);
     border: none;
@@ -208,11 +256,7 @@ header {
     transition: opacity 0.2s ease, transform 0.1s ease;
 }
 
-.btnBookingList {
-    padding: 8px 14px;
-}
-
-/* Pulsante creazione evento (operatore) */
+/* Pulsante creazione/modifica evento (operatore) */
 .cardOperator .btnForm,
 .btnOperator {
     background-color: var(--accent-operator);
@@ -350,7 +394,6 @@ header {
 /* ERRORI */
 
 .feedbackMessage {
-    font-size: 20px;
     position: fixed;
     top: 20px;
     right: 20px;
@@ -364,18 +407,18 @@ header {
 }
 
 .feedbackMessage.info {
-  background-color: var(--accent-primary);
-  color: var(--bg-surface);
+    background-color: var(--accent-primary);
+    color: var(--bg-surface);
 }
 
 .feedbackMessage.success {
-  background-color: var(--accent-primary);
-  color: var(--bg-surface);
+    background-color: var(--accent-primary);
+    color: var(--bg-surface);
 }
 
 .feedbackMessage.error {
-  background-color: var(--accent-delete);
-  color: var(--bg-surface);
+    background-color: var(--accent-delete);
+    color: var(--bg-surface);
 }
 
 
@@ -389,4 +432,3 @@ header {
     margin-top: 50px;
     font-size: 14px;
 }
-
