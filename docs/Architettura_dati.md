@@ -21,9 +21,9 @@ EventLab adotta un'architettura semplificata basata su due microservizi Spring B
 
 ## 2. Modello dati
 
-I due servizi non condividono relazioni SQL dirette tra schemi: i riferimenti all'evento lato prenotazioni avvengono tramite `eventId` e verifiche REST/query sul rispettivo database.
+I due servizi non condividono relazioni SQL dirette tra schemi: i riferimenti all'evento lato prenotazioni avvengono tramite `event_id` e verifiche REST/query sul rispettivo database.
 
-### Entità `Event` (schema `eventlab_events`, tabella `events`)
+### Schema `eventlab_events`, tabella `events`
 | Campo | Tipo logico | Vincoli e regole |
 | :--- | :--- | :--- |
 | `id` | Identificativo numerico | Generato automaticamente (chiave primaria) |
@@ -33,11 +33,11 @@ I due servizi non condividono relazioni SQL dirette tra schemi: i riferimenti al
 | `location` | Stringa | Luogo / indicazione descrittiva dell'evento |
 | `max_seats` | Intero | Obbligatorio, maggiore di zero (`> 0`) |
 
-### Entità `Booking` (schema `eventlab_bookings`, tabella `bookings`)
+### Schema `eventlab_bookings`, tabella `bookings`
 | Campo | Tipo logico | Vincoli e regole |
 | :--- | :--- | :--- |
 | `id` | Identificativo numerico | Generato automaticamente (chiave primaria) |
 | `event_id` | Identificativo numerico | Obbligatorio, riferimento logico all'evento |
 | `participant_name` | Stringa | Obbligatorio, nome del partecipante |
-| `participant_email` | Stringa | Obbligatorio, formato e-mail valido; unica per singolo `eventId` |
+| `participant_email` | Stringa | Obbligatorio, formato e-mail valido; unica per singolo `event_id` |
 | `created_at` | Timestamp / data-ora | Registrata alla creazione della prenotazione |
