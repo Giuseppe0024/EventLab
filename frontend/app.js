@@ -2,8 +2,8 @@
 const EVENTS_API_URL = "http://localhost:8081/api";
 const BOOKINGS_API_URL = "http://localhost:8082/api";
 
-// PER TEST TEMPORANEO
-// NON PUSHARE USERNAME E PASSWORD NELLA REPO
+// PER TEST, se vuoi modificare, controlla anche l'autenticazione su event-service e booking-service
+// assicurati che nei tuoi application.properties e file .env sia tutto ben configurato
 const OPERATOR_USERNAME = "operator"; //aggiungi username operatore
 const OPERATOR_PASSWORD = "password12345"; // aggiunge password operatore
 
